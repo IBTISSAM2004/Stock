@@ -1,0 +1,151 @@
+{% extends 'inventory/base.html' %}
+{% block body_class %}no-container-margins{% endblock %}
+{% block content %}
+<div class="fullscreen-blue">
+    <div class="content-center">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-body p-4 p-lg-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary-dark">
+                        <i class="bi bi-box-arrow-right"></i> Créer Bon de Sortie
+                    </h2>
+                    <p class="text-muted">Enregistrer la sortie de produits vers un client</p>
+                </div>
+
+                {% if error %}
+                    <div class="alert alert-danger d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ error }}
+                    </div>
+                {% endif %}
+
+                <form method="post" id="bonSortieForm">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label for="client" class="form-label fw-semibold">
+                            <i class="bi bi-person"></i> Client
+                        </label>
+                        <select name="client" id="client" class="form-select" required>
+                            <option value="" disabled selected>-- Sélectionner un client --</option>
+                            {% for c in clients %}
+                                <option value="{{ c.pk }}">{{ c.designation }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-archive"></i> Produits et quantités
+                        </label>
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th style="width: 140px;">Quantité</th>
+                                        <th style="width: 80px;">Action</th>
+                                    </thead>
+                                <tbody id="lignesContainer">
+                                    <tr class="ligne">
+                                        <td>
+                                            <select name="produit[]" class="form-select" required>
+                                                <option value="" disabled selected>-- Choisir --</option>
+                                                {% for p in produits %}
+                                                    <option value="{{ p.pk }}">{{ p.designation }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="qte[]" class="form-control" min="1" value="1" required>
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-outline-danger btn-sm removeRow" title="Supprimer">
+                                                <i class="bi bi-trash3"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addRow">
+                            <i class="bi bi-plus-circle"></i> Ajouter un produit
+                        </button>
+                    </div>
+
+                    <div class="d-flex justify-content-between gap-2">
+                        <button type="submit" class="btn btn-primary px-4 py-2">
+                            <i class="bi bi-save"></i> Enregistrer
+                        </button>
+                        <a href="{% url 'bon_sortie_list' %}" class="btn btn-outline-secondary px-4 py-2">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('addRow').addEventListener('click', function() {
+        const container = document.getElementById('lignesContainer');
+        const newRow = container.querySelector('.ligne').cloneNode(true);
+        newRow.querySelectorAll('input, select').forEach(field => field.value = '');
+        newRow.querySelector('select').selectedIndex = 0;
+        newRow.querySelector('input').value = 1;
+        container.appendChild(newRow);
+    });
+
+    document.getElementById('lignesContainer').addEventListener('click', function(e) {
+        if (e.target.closest('.removeRow')) {
+            const row = e.target.closest('.ligne');
+            if (document.querySelectorAll('.ligne').length > 1) {
+                row.remove();
+            } else {
+                alert("Il doit rester au moins une ligne de produit.");
+            }
+        }
+    });
+</script>
+
+<style>
+    /* جعل الخلفية الزرقاء تغطي كامل المساحة المتاحة */
+    .fullscreen-blue {
+        background-color: #b0c8f0;
+        min-height: calc(100vh - 72px); /* خصم ارتفاع النافبار */
+        width: 100%;
+        display: flex;
+        justify-content: center; /* توسيط أفقي */
+        align-items: center;     /* توسيط عمودي */
+        padding: 2rem 0;         /* مسافة بسيطة من الأعلى والأسفل */
+    }
+
+    .content-center {
+        width: 100%;
+        max-width: 95%; /* جعل عرض البطاقة معقولاً (ليس 1200px) */
+        padding: 0 1rem;
+        transition: all 0.3s ease;
+    }
+    .table {
+        font-size: 1.05rem;
+    }
+
+    /* ضمان أن الـ Card تظهر بشكل صحيح */
+    .card {
+          width: 100%;
+       border-radius: 1.5rem;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .card-body {
+        padding: 3rem !important; /* زيادة الحشو الداخلي */
+    }
+
+    /* إلغاء أي هوامش إضافية قد تأتي من الحاويات الأب */
+    body.no-container-margins .content-area > .container {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+    }
+</style>
+{% endblock %}
